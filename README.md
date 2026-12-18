@@ -6,7 +6,7 @@ Aplicação web desenvolvida em PHP e MySQL para gerir uma biblioteca de livros.
 
 <!-- Adicionar captura de ecrã da aplicação aqui -->
 
-![Biblioteca de Livros](assets/img/screenshot.png)
+![Biblioteca de Livros](docs/img/screenshot.png)
 
 ## Funcionalidades
 
