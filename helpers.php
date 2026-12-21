@@ -157,3 +157,23 @@ if (!function_exists('handle_pdf_upload')) {
         return 'uploads/' . $name;
     }
 }
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+function is_logged(): bool
+{
+    return isset($_SESSION['user_id']);
+}
+
+function is_admin(): bool
+{
+    return is_logged() && ($_SESSION['role'] ?? null) === 'admin';
+}
+
+function redirect(string $page): void
+{
+    header('Location: ' . $page);
+    exit;
+}
