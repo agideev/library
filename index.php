@@ -12,9 +12,9 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/books.php';
 
-if (!is_logged()) {
-    redirect('login.php');
-}
+// if (!is_logged()) {
+//     redirect('login.php');
+// }
 
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -61,20 +61,71 @@ $token   = csrf_token();
 </head>
 <body class="bg-white text-slate-800 antialiased">
 
+<!-- HEADER INICIO -->
+<?php
+$headerUser = fetchHeader($pdo);
+$isAdmin    = is_admin();
+$isLogged   = is_logged();
+?>
 <header class="border-b border-slate-200">
     <div class="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
+
+        <!-- Identidade -->
         <div class="flex items-center gap-2 text-slate-900">
             <i data-lucide="library" class="!h-5 !w-5 text-brand-600"></i>
             <h1 class="text-base font-semibold">Biblioteca de Livros</h1>
         </div>
-        <a href="addbook.php"
-           class="inline-flex items-center gap-2 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white
-                  hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-300">
-            <i data-lucide="plus"></i>
-            <span>Novo livro</span>
-        </a>
+
+        <!-- Ações -->
+        <div class="flex items-center gap-3">
+
+            <?php if ($isAdmin): ?>
+                <a href="addbook.php"
+                   class="inline-flex items-center gap-2 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white
+                          hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-300">
+                    <i data-lucide="plus" class="!h-4 !w-4"></i>
+                    <span>Novo livro</span>
+                </a>
+            <?php endif; ?>
+
+            <?php if ($isLogged && $headerUser): ?>
+
+                <!-- Perfil do utilizador -->
+                <div class="flex items-center gap-2 text-sm text-slate-700">
+                    <i data-lucide="user" class="!h-4 !w-4 text-slate-400"></i>
+                    <span class="font-medium"><?= htmlspecialchars($headerUser['name'], ENT_QUOTES, 'UTF-8') ?></span>
+                </div>
+
+                <!-- Logout -->
+                <a href="logout.php"
+                   class="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700
+                          hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300">
+                    <i data-lucide="log-out" class="!h-4 !w-4"></i>
+                    <span>Logout</span>
+                </a>
+
+            <?php else: ?>
+
+                <!-- Entrar -->
+                <a href="login.php"
+                   class="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700
+                          hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300">
+                    <span>Entrar</span>
+                </a>
+
+                <!-- Criar Conta -->
+                <a href="register.php"
+                   class="inline-flex items-center gap-2 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white
+                          hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-300">
+                    <span>Criar Conta</span>
+                </a>
+
+            <?php endif; ?>
+
+        </div>
     </div>
 </header>
+<!-- HEADER FIM -->
 
 <main class="mx-auto max-w-5xl px-4 py-8">
 
@@ -135,27 +186,33 @@ $token   = csrf_token();
                         <?php endif; ?>
                     </div>
 
-                    <!-- Ações -->
+                   <!-- Ações -->
                     <div class="flex items-center gap-2 sm:shrink-0">
-                        <a href="download.php?id=<?= (int)$book['id'] ?>"
-                           class="inline-flex items-center gap-1.5 rounded-md border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700
-                                  hover:bg-brand-100 focus:outline-none focus:ring-2 focus:ring-brand-200">
-                            <i data-lucide="download"></i>
-                            <span>Baixar</span>
-                        </a>
 
-                        <form action="books.php" method="post"
-                              onsubmit="return confirm('Tem a certeza de que pretende eliminar este livro? Esta ação não pode ser revertida.');">
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="csrf_token" value="<?= e($token) ?>">
-                            <input type="hidden" name="id" value="<?= (int)$book['id'] ?>">
-                            <button type="submit"
-                                    class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700
-                                           hover:bg-red-50 hover:border-red-200 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200">
-                                <i data-lucide="trash-2"></i>
-                                <span>Eliminar</span>
-                            </button>
-                        </form>
+                        <?php if (is_logged()): ?>
+                            <a href="download.php?id=<?= (int)$book['id'] ?>"
+                               class="inline-flex items-center gap-1.5 rounded-md border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700
+                                      hover:bg-brand-100 focus:outline-none focus:ring-2 focus:ring-brand-200">
+                                <i data-lucide="download" class="!h-3.5 !w-3.5"></i>
+                                <span>Baixar</span>
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if (is_admin()): ?>
+                            <form action="books.php" method="post"
+                                  onsubmit="return confirm('Tem a certeza de que pretende eliminar este livro? Esta ação não pode ser revertida.');">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="csrf_token" value="<?= e($token) ?>">
+                                <input type="hidden" name="id" value="<?= (int)$book['id'] ?>">
+                                <button type="submit"
+                                        class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700
+                                               hover:bg-red-50 hover:border-red-200 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200">
+                                    <i data-lucide="trash-2" class="!h-3.5 !w-3.5"></i>
+                                    <span>Eliminar</span>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+
                     </div>
                 </li>
             <?php endforeach; ?>

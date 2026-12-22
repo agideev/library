@@ -167,13 +167,60 @@ function is_logged(): bool
     return isset($_SESSION['user_id']);
 }
 
+/**
+ * Verifica se o utilizador autenticado tem permissões de administrador.
+ * O role é obtido diretamente da base de dados (tabela users).
+ *
+ * @return bool
+ */
 function is_admin(): bool
 {
-    return is_logged() && ($_SESSION['role'] ?? null) === 'admin';
+    if (!is_logged()) {
+        return false;
+    }
+
+    global $pdo;
+
+    if (!$pdo instanceof PDO) {
+        return false;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT role FROM users WHERE id = :id LIMIT 1'
+    );
+    $stmt->bindValue(':id', (int) $_SESSION['user_id'], PDO::PARAM_INT);
+    $stmt->execute();
+
+    $role = $stmt->fetchColumn();
+
+    return $role === 'admin';
 }
 
 function redirect(string $page): void
 {
     header('Location: ' . $page);
     exit;
+}
+
+/**
+ * Obtém os dados do utilizador autenticado para apresentação no header.
+ *
+ * @param PDO $pdo Conexão PDO existente no projeto.
+ * @return array|null Retorna ['name' => ..., 'email' => ...] ou null se não autenticado.
+ */
+function fetchHeader(PDO $pdo): ?array
+{
+    if (empty($_SESSION['user_id'])) {
+        return null;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT name, email FROM users WHERE id = :id LIMIT 1'
+    );
+    $stmt->bindValue(':id', (int) $_SESSION['user_id'], PDO::PARAM_INT);
+    $stmt->execute();
+
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $user ?: null;
 }
